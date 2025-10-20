@@ -5,13 +5,15 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import routes from './routes';
 import { checkAuth } from './lib/slices/authSlice';
+import { useSocketManager } from './hooks/useSocketManager';
 import './App.css';
 
 function App() {
   const dispatch = useDispatch();
   const { isInitialized } = useSelector((state) => state.auth);
   const routing = useRoutes(routes);
-  console.log("isInitialized", isInitialized);
+
+  useSocketManager();
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);

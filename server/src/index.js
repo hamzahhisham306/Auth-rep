@@ -34,6 +34,7 @@ const io = new Server(httpServer, {
 io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth.token;
+    
     if (!token) {
       return next(new Error("Authentication error"));
     }

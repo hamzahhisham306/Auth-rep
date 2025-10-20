@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import authServices from '../../services/authServices';
+import { disconnectSocket } from '../socket';
 
 const initialState = {
   isAuthenticated: false,
@@ -40,6 +41,7 @@ export const logoutUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       await authServices.logout();
+      disconnectSocket();
       return null;
     } catch (error) {
       return rejectWithValue(error.response?.data || { message: 'Logout failed' });
@@ -70,13 +72,13 @@ const authSlice = createSlice({
       state.accessToken = action.payload.accessToken;
     },
     clearAuth: (state) => {
+      disconnectSocket();
       state.isAuthenticated = false;
       state.user = null;
       state.role = null;
       state.accessToken = null;
       state.error = null;
     },
- 
   },
   extraReducers: (builder) => {
     builder
@@ -101,7 +103,6 @@ const authSlice = createSlice({
         state.loading = true;
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
-        console.log("check auth payload",action.payload);
         state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.data?.user || action.payload.user;
@@ -129,6 +130,7 @@ const authSlice = createSlice({
         state.accessToken = action.payload.data?.accessToken || action.payload.accessToken;
       })
       .addCase(refreshToken.rejected, (state) => {
+        disconnectSocket();
         state.isAuthenticated = false;
         state.user = null;
         state.role = null;
