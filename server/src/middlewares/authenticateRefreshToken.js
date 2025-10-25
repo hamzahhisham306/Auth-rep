@@ -1,4 +1,4 @@
-const RefreshToken = require("../models/refreshTokenSchema");
+import RefreshToken from "../models/refreshTokenSchema.js";
 
 const authenticateRefreshToken = async (req, res, next) => {
   try {
@@ -44,4 +44,4 @@ const authenticateRefreshToken = async (req, res, next) => {
   }
 };
 
-module.exports = authenticateRefreshToken;
+export default authenticateRefreshToken;

@@ -1,14 +1,15 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const cookieParser = require("cookie-parser");
-const mongoose = require("mongoose");
-const { createServer } = require("http");
-const { Server } = require("socket.io");
-const jwt = require("jsonwebtoken");
-const { setupNotificationHandlers } = require('./socket/socket')
-const authRoutes = require("./routes/authRoutes");
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+import { createServer } from "http";
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+import setupNotificationHandlers from './socket/socket.js';
+import authRoutes from "./routes/authRoutes.js";
 
+dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);
@@ -34,7 +35,7 @@ const io = new Server(httpServer, {
 io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth.token;
-    
+
     if (!token) {
       return next(new Error("Authentication error"));
     }
@@ -50,6 +51,10 @@ io.use(async (socket, next) => {
 
 io.on("connection", (socket) => {
   console.log(`User ${socket.userId} connected`);
+
+  socket.join(`user:${socket.userId}`);
+  console.log(`User ${socket.userId} joined room: user:${socket.userId}`);
+
   setupNotificationHandlers(io, socket);
 
   socket.on("disconnect", () => {
@@ -72,8 +77,6 @@ app.use(
 app.use(cookieParser());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-
-
 
 mongoose
   .connect(MONGO_URI)

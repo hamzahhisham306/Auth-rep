@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const NotificationSchema = new mongoose.Schema({
     title: {
@@ -31,7 +31,7 @@ const NotificationSchema = new mongoose.Schema({
     sender:{
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: true
+        required: false
     },
     readBy:[{
         user:{
@@ -60,4 +60,4 @@ NotificationSchema.index({ createdAt: -1 });
 NotificationSchema.index({ recipients: 1 });
 NotificationSchema.index({ 'readBy.user': 1 });
 
-module.exports = mongoose.model("NotificationTwo", NotificationSchema);
+export default mongoose.model("NotificationTwo", NotificationSchema);

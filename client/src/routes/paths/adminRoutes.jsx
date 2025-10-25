@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import Loadable from '../Loadable';
 import AuthGuard from '../AuthGuard';
 import AdminLayout from '../../layouts/AdminLayout';
+import NotificationPage from '../../pages/NotifcationPage';
 const AdminDashboard = Loadable(lazy(() => import('../../pages/AdminDashboard')));
 
 const adminRoutes = {
@@ -16,7 +17,10 @@ const adminRoutes = {
           path: 'dashboard',
           element: <AdminDashboard />
         },
-     
+        {
+          path:'notifications',
+          element:<NotificationPage />
+        }
       ]
     }
   ]

@@ -17,7 +17,7 @@ const generateAccessToken = (user) => {
 
 const generateRefreshToken = async (userId) => {
   const token = crypto.randomBytes(64).toString('hex');
-  const expiresAt = new Date(Date.now() + 1 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   await RefreshToken.create({
     token,

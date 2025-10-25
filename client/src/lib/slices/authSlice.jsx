@@ -78,6 +78,7 @@ const authSlice = createSlice({
       state.role = null;
       state.accessToken = null;
       state.error = null;
+      state.isInitialized = true;
     },
   },
   extraReducers: (builder) => {
@@ -93,6 +94,7 @@ const authSlice = createSlice({
         state.role = action.payload.data.user?.role;
         state.accessToken = action.payload.data.accessToken;
         state.error = null;
+        state.isInitialized = true;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;

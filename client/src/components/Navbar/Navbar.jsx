@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { Bell, LogOut, Home } from 'lucide-react';
+import { Bell, LogOut, Home, Moon, Sun } from 'lucide-react';
 import { logoutUser } from '../../lib/slices/authSlice';
-import { markAsRead, markAllAsRead } from '../../lib/slices/notificationSlice';
+import { getSocket } from '../../lib/socket';
+import { markAsRead, markAllAsRead, addNotification, setNotifications } from '../../lib/slices/notificationSlice';
+import { useTheme } from '../../hooks/useTheme';
 import { toast } from 'react-toastify';
 import './Navbar.css';
 
@@ -12,9 +14,37 @@ const Navbar = () => {
     const notificationRef = useRef(null);
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { isConnected } = useSelector(state => state.socket);
+    const { theme, toggleTheme } = useTheme();
+
     const { user, role } = useSelector((state) => state.auth);
     const { notifications, unreadCount } = useSelector((state) => state.notifications);
+    
+    useEffect(() => {
+        const socket = getSocket();
+        if (!socket) return;
+        
+        const handleNotification = (notification) => {
+            dispatch(addNotification(notification.message || notification.title));
+            toast.info(notification.title || 'New notification received');
+        };      
+        const handleFetachedNotifications = (fetchedNotifications) => {
+            dispatch(setNotifications(fetchedNotifications?.data));
+        }
+            
+        if (isConnected) {
+            socket.on('receive-notification', handleNotification);
+            socket.emit('fetch-notifications', { userRole: role, userId: user?.id });
+            socket.on('notifications-list', handleFetachedNotifications);
+        }
 
+        return () => {
+            if (socket) {
+                socket.off('receive-notification', handleNotification);
+            }
+        };
+    }, [dispatch, isConnected, role, user?.id]);
+    
     const handleLogout = async () => {
         try {
             await dispatch(logoutUser()).unwrap();
@@ -65,6 +95,14 @@ const Navbar = () => {
                     <Link to={getHomeLink()} className="navbar-btn">
                         <Home size={20} />
                     </Link>
+
+                    <button 
+                        className="navbar-btn theme-toggle-btn" 
+                        onClick={toggleTheme}
+                        aria-label="Toggle theme"
+                    >
+                        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+                    </button>
 
                     <div className="notification-wrapper" ref={notificationRef}>
                         <button

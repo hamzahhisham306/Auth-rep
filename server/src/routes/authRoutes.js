@@ -1,12 +1,13 @@
-const express = require("express");
-const {
+import express from "express";
+import {
   registerUser,
   loginUser,
   refreshAccessToken,
   logoutUser,
-} = require("../controllers/authController");
-const authenticateRefresh = require("../middlewares/authenticateRefreshToken");
-const { generateAccessToken } = require("../utils/tokenUtils");
+} from "../controllers/authController.js";
+import authenticateRefresh from "../middlewares/authenticateRefreshToken.js";
+import { generateAccessToken } from "../utils/tokenUtils.js";
+
 const router = express.Router();
 
 router.post("/register", registerUser);
@@ -30,4 +31,4 @@ router.get("/check-auth", authenticateRefresh, (req, res) => {
   });
 });
 
-module.exports = router;
+export default router;

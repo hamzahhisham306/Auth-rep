@@ -13,6 +13,10 @@ const notificationSlice = createSlice({
   name: 'notifications',
   initialState,
   reducers: {
+    setNotifications: (state, action) => {
+      state.notifications = action.payload;
+      state.unreadCount = action.payload.filter(n => !n.read).length;
+    },
     addNotification: (state, action) => {
       state.notifications.unshift({
         id: Date.now(),
@@ -37,8 +41,9 @@ const notificationSlice = createSlice({
       state.notifications = [];
       state.unreadCount = 0;
     },
+
   },
 });
 
-export const { addNotification, markAsRead, markAllAsRead, clearNotifications } = notificationSlice.actions;
+export const {setNotifications, addNotification, markAsRead, markAllAsRead, clearNotifications } = notificationSlice.actions;
 export default notificationSlice.reducer;

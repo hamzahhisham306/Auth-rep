@@ -6,17 +6,23 @@ import 'react-toastify/dist/ReactToastify.css';
 import routes from './routes';
 import { checkAuth } from './lib/slices/authSlice';
 import { useSocketManager } from './hooks/useSocketManager';
+import { setTheme } from './lib/slices/themeSlice';
 import './App.css';
 
 function App() {
   const dispatch = useDispatch();
   const { isInitialized } = useSelector((state) => state.auth);
   const routing = useRoutes(routes);
-
+  const { mode } = useSelector((state) => state.theme);
   useSocketManager();
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
+  useEffect(() => { 
+    const savedTheme = localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    dispatch(setTheme(savedTheme));
+     document.documentElement.setAttribute('data-theme', savedTheme);
+  },[dispatch]);
 
   if (!isInitialized) {
     return (
@@ -44,7 +50,7 @@ function App() {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme={mode === 'dark' ? 'dark' : 'light'}
       />
     </>
   );
