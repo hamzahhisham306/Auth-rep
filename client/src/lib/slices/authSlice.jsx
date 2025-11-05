@@ -10,6 +10,13 @@ const initialState = {
   loading: false,
   error: null,
   isInitialized: false,
+  users: [],
+  usersLoading: false,
+  usersError: null,
+  currentPage: 1,
+  totalPages: 0,
+  totalUsers: 0,
+  hasMore: true,
 };
 
 export const loginUser = createAsyncThunk(
@@ -49,6 +56,19 @@ export const logoutUser = createAsyncThunk(
   }
 );
 
+export const getUsers = createAsyncThunk(
+  'auth/getUsers',
+  async (page, { rejectWithValue }) => {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      const response = await authServices.getUsers({ page });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || { message: 'Fetching users failed' });
+    }
+  }
+);
+
 export const refreshToken = createAsyncThunk(
   'auth/refresh',
   async (_, { rejectWithValue }) => {
@@ -79,6 +99,14 @@ const authSlice = createSlice({
       state.accessToken = null;
       state.error = null;
       state.isInitialized = true;
+    },
+    resetUsers: (state) => {
+      state.users = [];
+      state.currentPage = 1;
+      state.totalPages = 0;
+      state.totalUsers = 0;
+      state.hasMore = true;
+      state.usersError = null;
     },
   },
   extraReducers: (builder) => {
@@ -137,9 +165,33 @@ const authSlice = createSlice({
         state.user = null;
         state.role = null;
         state.accessToken = null;
+      })
+      .addCase(getUsers.pending, (state) => {
+        state.usersLoading = true;
+        state.usersError = null;
+      })
+      .addCase(getUsers.fulfilled, (state, action) => {
+        state.usersLoading = false;
+        
+        const newUsers = action.payload.data || [];
+        const existingUserIds = new Set(state.users.map(u => u._id));
+        const uniqueNewUsers = newUsers.filter(user => !existingUserIds.has(user._id));
+        
+        state.users = [...state.users, ...uniqueNewUsers];
+        
+        if (action.payload.pagination) {
+          state.currentPage = action.payload.pagination.currentPage;
+          state.totalPages = action.payload.pagination.totalPages;
+          state.totalUsers = action.payload.pagination.totalUsers;
+          state.hasMore = action.payload.pagination.hasMore;
+        }
+      })
+      .addCase(getUsers.rejected, (state, action) => {
+        state.usersLoading = false;
+        state.usersError = action.payload?.message || 'Fetching users failed';
       });
   },
 });
 
-export const { setCredentials, clearAuth } = authSlice.actions;
+export const { setCredentials, clearAuth, resetUsers } = authSlice.actions;
 export default authSlice.reducer;

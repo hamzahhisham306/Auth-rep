@@ -3,10 +3,22 @@ import { Users, Activity, TrendingUp, Settings } from 'lucide-react';
 import { addNotification } from '../lib/slices/notificationSlice';
 import { toast } from 'react-toastify';
 import './Dashboard.css';
+import { useEffect, useRef, useCallback } from 'react';
+import { getUsers } from '../lib/slices/authSlice';
+import Loader from '../components/Loader/Loader';
+import useInfiniteScroll from '../hooks/useInfinitescroll';
 
 const AdminDashboard = () => {
-  const { user } = useSelector((state) => state.auth);
+  const { 
+    user, 
+    users, 
+    usersLoading, 
+    currentPage,
+    hasMore 
+  } = useSelector((state) => state.auth);
+  
   const dispatch = useDispatch();
+  const isInitialMount = useRef(true);
 
   const stats = [
     { icon: Users, label: 'Total Users', value: '1,234', color: '#646cff' },
@@ -20,6 +32,27 @@ const AdminDashboard = () => {
     toast.info('Test notification sent!');
   };
 
+  const loadMoreUsers = useCallback(() => {
+    dispatch(getUsers(currentPage + 1));
+  }, [dispatch, currentPage]);
+
+  const { observerTarget } = useInfiniteScroll({
+    loadMore: loadMoreUsers,
+    hasMore,
+    isLoading: usersLoading,
+    threshold: 0.9,
+    rootMargin: '50px'
+  });
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      dispatch(getUsers(1));
+      isInitialMount.current = false;
+    }
+  }, [dispatch]);
+
+
+  
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
@@ -86,6 +119,37 @@ const AdminDashboard = () => {
             <button className="quick-action-btn">View Analytics</button>
           </div>
         </div>
+      </div>
+
+      <div className="users-section">
+        <h3>Users List</h3>
+        <div className="users-grid">
+          {users?.map((user) => (
+            <div 
+              key={user._id} 
+              className="user-card"
+            >
+              <div className="user-info">
+                <h4>{user.userName}</h4>
+                <p className="user-email">{user.userEmail}</p>
+                <span className="user-role">{user.role}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {hasMore && (
+          <div 
+            ref={observerTarget} 
+            className="observer-target"
+          />
+        )}
+
+        {usersLoading && <Loader />}
+        
+        {!hasMore && users.length > 0 && (
+          <p className="end-message">All users loaded</p>
+        )}
       </div>
     </div>
   );

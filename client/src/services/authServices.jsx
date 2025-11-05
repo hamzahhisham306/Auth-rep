@@ -16,5 +16,8 @@ const authServices = {
   checkAuth: async () => {
     return await axiosPrivate.get('/auth/check-auth');
   },
+  getUsers: async (data) => {
+    return await axiosPublic.post('/auth/users', data);
+  }
 };
 export default authServices;

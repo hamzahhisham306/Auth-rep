@@ -196,9 +196,45 @@ const logoutUser = async (req, res) => {
   }
 };
 
+const getUsers = async (req, res) => {
+  try {
+    const { page = 1 } = req.body;
+    const limit = 2;
+    const skip = (page - 1) * limit;
+
+    const totalUsers = await User.countDocuments();
+    const totalPages = Math.ceil(totalUsers / limit);
+
+    const users = await User.aggregate([
+      { $sort: { createdAt: -1 } },
+      { $skip: skip },
+      { $limit: limit },
+      { $project: { password: 0 } }
+    ])
+    res.status(200).json({
+      success: true,
+      data: users,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalUsers,
+        hasMore: page < totalPages,
+        limit
+      }
+    });
+  } catch (error) {
+    console.error('Get users error:', error);
+    res.status(500).json({
+      success: false,
+      message: "An error occurred while fetching users.",
+    });
+  }
+};
+
 export {
   registerUser,
   loginUser,
   refreshAccessToken,
   logoutUser,
+  getUsers,
 };

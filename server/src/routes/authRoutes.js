@@ -4,6 +4,7 @@ import {
   loginUser,
   refreshAccessToken,
   logoutUser,
+  getUsers
 } from "../controllers/authController.js";
 import authenticateRefresh from "../middlewares/authenticateRefreshToken.js";
 import { generateAccessToken } from "../utils/tokenUtils.js";
@@ -14,6 +15,8 @@ router.post("/register", registerUser);
 router.post("/login", loginUser);
 
 router.post("/refresh", refreshAccessToken);
+
+router.post("/users", getUsers)
 
 router.post("/logout", logoutUser);
 
