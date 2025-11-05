@@ -1,6 +1,6 @@
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
-const RefreshToken = require('../models/refreshTokenSchema');
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import RefreshToken from '../models/refreshTokenSchema.js';
 
 const generateAccessToken = (user) => {
   return jwt.sign(
@@ -47,9 +47,7 @@ const revokeRefreshToken = async (token) => {
   await RefreshToken.deleteOne({ token });
 };
 
-
-
-module.exports = {
+export {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,

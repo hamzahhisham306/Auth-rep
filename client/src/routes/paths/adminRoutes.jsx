@@ -3,6 +3,7 @@ import Loadable from '../Loadable';
 import AuthGuard from '../AuthGuard';
 import AdminLayout from '../../layouts/AdminLayout';
 import NotificationPage from '../../pages/NotifcationPage';
+import FullForm from '../../pages/FullForm';
 const AdminDashboard = Loadable(lazy(() => import('../../pages/AdminDashboard')));
 
 const adminRoutes = {
@@ -20,6 +21,10 @@ const adminRoutes = {
         {
           path:'notifications',
           element:<NotificationPage />
+        },
+        {
+          path:"form",
+          element:<FullForm />
         }
       ]
     }
