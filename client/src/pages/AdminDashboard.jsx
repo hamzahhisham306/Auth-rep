@@ -7,18 +7,19 @@ import { useEffect, useRef, useCallback } from 'react';
 import { getUsers } from '../lib/slices/authSlice';
 import Loader from '../components/Loader/Loader';
 import useInfiniteScroll from '../hooks/useInfinitescroll';
+import { useGetUsersMutation } from '../features/api/authSlice';
 
 const AdminDashboard = () => {
-  const { 
-    user, 
-    users, 
-    usersLoading, 
+  const {
+    user,
+    users,
+    usersLoading,
     currentPage,
-    hasMore 
+    hasMore
   } = useSelector((state) => state.auth);
-  
   const dispatch = useDispatch();
   const isInitialMount = useRef(true);
+  // const [getUsersPag, {}] = useGetUsersMutation()
 
   const stats = [
     { icon: Users, label: 'Total Users', value: '1,234', color: '#646cff' },
@@ -34,6 +35,7 @@ const AdminDashboard = () => {
 
   const loadMoreUsers = useCallback(() => {
     dispatch(getUsers(currentPage + 1));
+
   }, [dispatch, currentPage]);
 
   const { observerTarget } = useInfiniteScroll({
@@ -49,10 +51,11 @@ const AdminDashboard = () => {
       dispatch(getUsers(1));
       isInitialMount.current = false;
     }
+
   }, [dispatch]);
 
 
-  
+
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
@@ -125,8 +128,8 @@ const AdminDashboard = () => {
         <h3>Users List</h3>
         <div className="users-grid">
           {users?.map((user) => (
-            <div 
-              key={user._id} 
+            <div
+              key={user._id}
               className="user-card"
             >
               <div className="user-info">
@@ -139,14 +142,14 @@ const AdminDashboard = () => {
         </div>
 
         {hasMore && (
-          <div 
-            ref={observerTarget} 
+          <div
+            ref={observerTarget}
             className="observer-target"
           />
         )}
 
         {usersLoading && <Loader />}
-        
+
         {!hasMore && users.length > 0 && (
           <p className="end-message">All users loaded</p>
         )}
